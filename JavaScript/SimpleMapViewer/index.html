@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>SimpleMapViewer</title>
+ <style>
+  :root {
+   --bg: #090d16;
+   --card-bg: #1e293b;
+   --text: #f8fafc;
+   --accent: #38bdf8;
+  }
+
+  body {
+   margin: 0;
+   padding: 1.5rem;
+   background: var(--bg);
+   color: var(--text);
+   font-family: system-ui, -apple-system, sans-serif;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+  }
+
+  .controls {
+   display: flex;
+   align-items: center;
+   gap: 1rem;
+   margin-bottom: 1.5rem;
+   background: var(--card-bg);
+   padding: 0.75rem 1.25rem;
+   border-radius: 8px;
+   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+  }
+
+  select {
+   background: #0f172a;
+   color: var(--text);
+   border: 1px solid #475569;
+   padding: 0.5rem 0.75rem;
+   border-radius: 6px;
+   font-size: 0.95rem;
+   cursor: pointer;
+   outline: none;
+  }
+  select:focus {
+   border-color: var(--accent);
+  }
+
+  #info-box {
+   font-weight: 500;
+   color: var(--accent);
+   min-width: 180px;
+  }
+
+  #map-container {
+   width: 90vw;
+   max-width: 1400px;
+   border-radius: 12px;
+   overflow: hidden;
+   background: #0f172a;
+   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   min-height: 500px;
+  }
+
+  /* Make injected SVG responsive */
+  #map-container svg {
+   width: 100%;
+   height: auto;
+   display: block;
+  }
+
+  /* Dynamic styling applied to injected SVGs */
+  #map-container path {
+   transition: fill 0.15s ease, opacity 0.15s ease;
+  }
+
+  #map-container path:hover {
+   fill: var(--accent) !important;
+   cursor: pointer;
+  }
+ </style>
+</head>
+<body>
+
+<div class="controls">
+ <label for="projection-select">Projection:</label>
+ <select id="projection-select">
+  <option value="assets/world_wgs84_equirectangular.svg">WGS84 Equirectangular</option>
+  <option value="assets/world_mercator.svg">Conformal Mercator</option>
+  <option value="assets/world_equal_earth.svg">Equal Earth (True Area)</option>
+ </select>
+ <div id="info-box">Hover over a country</div>
+</div>
+
+<div id="map-container">
+ <div style="color: #64748b;">Loading map data...</div>
+</div>
+
+<script>
+ const container = document.getElementById("map-container");
+ const select = document.getElementById("projection-select");
+ const infoBox = document.getElementById("info-box");
+
+ // Cache SVG text in memory to avoid redundant network requests
+ const svgCache = new Map();
+
+ async function loadMap(filePath) {
+  try {
+   let svgText = svgCache.get(filePath);
+
+   if (!svgText) {
+    const response = await fetch(filePath);
+    if (!response.ok) {
+     throw new Error(`Failed to load ${filePath}: ${response.statusText}`);
+    }
+    svgText = await response.text();
+    svgCache.set(filePath, svgText);
+   }
+
+   // Inject raw SVG into container
+   container.innerHTML = svgText;
+
+  } catch (err) {
+   console.error("Map load error:", err);
+   container.innerHTML = `<div style="color: #f87171; padding: 2rem;">Error: ${err.message}</div>`;
+  }
+ }
+
+ // Dropdown change listener
+ select.addEventListener("change", (e) => {
+  loadMap(e.target.value);
+ });
+
+ // Event delegation for mouse hover across whatever SVG is loaded
+ container.addEventListener("mouseover", (e) => {
+  const target = e.target.closest("path");
+  if (target) {
+   const name = target.getAttribute("data-name") || target.id || "Unknown";
+   const iso = target.getAttribute("data-iso") || "";
+   infoBox.textContent = iso ? `${name} (${iso})` : name;
+  }
+ });
+
+ container.addEventListener("mouseout", (e) => {
+  if (e.target.closest("path")) {
+   infoBox.textContent = "Hover over a country";
+  }
+ });
+
+ // Initial load
+ loadMap(select.value);
+</script>
+</body>
+</html>
