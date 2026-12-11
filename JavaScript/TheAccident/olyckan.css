@@ -1,0 +1,308 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 30%, #2a1712 0%, #120a08 60%, #070404 100%);
+  color: #f1dcc0;
+  font-family: Georgia, serif;
+}
+
+h1 {
+  margin: 0 auto;
+  text-align: center;
+  padding: 20px calc(1rem + 44px + 0.75rem); /* edge offset + button + gap */
+  text-wrap: balance;
+}
+
+/* Your existing flex container */
+.center-me {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+}
+
+.center-me-safe {
+  display: flex;
+  flex-direction: column;
+  align-items: safe center;
+}
+
+/* Shared round icon button */
+.round-btn {
+  position: fixed;
+  top: 1rem;
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 140, 50, 0.45);
+  border-radius: 50%;
+  background: rgba(20, 10, 6, 0.75);
+  color: #f1dcc0;
+  cursor: pointer;
+  text-decoration: none;          /* for the <a> */
+  transition: box-shadow .2s, border-color .2s, color .2s;
+}
+
+.round-btn:hover,
+.round-btn:focus-visible {
+  border-color: #ff9a3c;
+  color: #ffd6a0;
+  box-shadow: 0 0 14px rgba(255, 120, 30, 0.55);
+  outline: none;
+}
+
+.round-btn svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+/* Position buttons */
+
+.back-button  {
+  left: 1rem;
+}
+.sound-toggle {
+  right: 1rem;
+}
+
+
+/* The skull stage sits above the chart */
+.skull-stage {
+  position: relative;
+  width: 320px;
+  height: 300px;
+  margin-bottom: -20px;
+  pointer-events: none;      /* never blocks hovering the chart */
+}
+
+.skull-stage canvas {
+  display: block;
+  width: 320px;
+  height: 300px;
+  image-rendering: pixelated; /* keeps the low-res PS1 pixels crisp */
+}
+
+.center-me > figure:nth-child(2) > figcaption:nth-child(1) {
+  margin-bottom: .5rem; font-style: italic; color: #f1dcc0;
+}
+
+figure {
+  margin: 0;
+  text-align: center;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+figcaption {
+  margin-bottom: .5rem;
+  font-style: italic;
+  color: #f1dcc0;
+}
+
+.chart {
+  margin-top: 2rem;
+}
+
+.chart rect {
+  fill: #c8643a;
+  /* transform: translate(12%, -12%); */
+}
+
+.chart .bar:hover rect {
+  fill: #ff9a3c;
+}
+
+.chart:hover,
+.chart:focus {
+  .bar {
+    fill: #aaa;
+  }
+}
+
+.chart text {
+  fill: #f1dcc0;
+  font: 9px sans-serif;
+}
+
+/* sound-toggle icon-on, icon-off */
+/* start with display none for .icon-on since mute is default */
+
+.sound-toggle .icon-on {
+  display: none;
+}
+
+.sound-toggle[aria-pressed="true"] .icon-on {
+  display: inline;
+}
+
+.sound-toggle[aria-pressed="true"] .icon-off {
+  display: none;
+}
+
+.sound-toggle[aria-busy="true"] .icon-on {
+  display: inline;
+  animation: waves 0.9s ease-in-out infinite alternate;
+}
+
+.sound-toggle[aria-busy="true"] .icon-off {
+  display: none;
+}
+
+@keyframes waves { from { opacity: .25; } to { opacity: 1; } }
+
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  padding-top: 16px;
+  height: 60px;
+  background: #1a1a1a;
+  color: lightskyblue;
+  z-index: 99;
+}
+
+footer a {
+  color: lightskyblue;
+}
+
+.bar {
+  fill: #aaa;
+  height: 21px;
+  transition: fill .3s ease;
+  cursor: pointer;
+  font-family: Helvetica, sans-serif;
+
+  text {
+    fill: #555;
+  }
+}
+
+.bar:hover,
+.bar:focus,
+.bar.selected {
+  fill: red !important;
+
+  text {
+    fill: red;
+  }
+}
+
+figcaption {
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 20px;
+}
+
+
+.chart .labels.x-labels {
+  text-anchor: middle;
+}
+
+.chart .labels.y-labels {
+  text-anchor: end;
+}
+
+.chart .grid {
+  stroke: #fff;
+  stroke-dasharray: 0;
+  stroke-width: 1;
+  transform: translateX(0%);
+}
+
+.labels {
+  font-size: 13px;
+}
+
+.label-title {
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 12px;
+  fill: white;
+}
+
+#year-error {
+  color: red;
+  font-size: 16px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.chart-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+.chart-nav[hidden] {
+  display: none; /* otherwise display:flex overrides the hidden attribute */
+}
+
+.chart-nav button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 140, 50, 0.45);
+  border-radius: 50%;
+  background: rgba(20, 10, 6, 0.75);
+  color: #f1dcc0;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.chart-nav button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.chart-nav svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+figure {
+  position: relative;
+}
+
+#bar-info {
+  position: absolute;   /* no top set, so it stays right below the figcaption */
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-weight: bold;
+  color: #ffd6a0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.chart .bar.selected rect {
+  fill: #ff9a3c;
+}
+
+@media only screen and (max-width: 827px) {
+  .mobile {
+    display: block;
+  }
+}
+
+@media only screen and (max-width: 367px) {
+  .mobile, .mobile-small {
+    display: block;
+    padding-bottom: 0.2rem;
+  }
+}
