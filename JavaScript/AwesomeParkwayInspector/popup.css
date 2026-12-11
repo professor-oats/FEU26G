@@ -1,0 +1,262 @@
+/* popup.css
+ * Injected into the map iframe. ol.Overlay moves the popup into the iframe's
+ * document, so the parent page's styles.css does not reach it.
+ * Inside the iframe, vw/vh mean the iframe's (= the map's) width and height.
+ */
+
+#traffic-popup,
+#traffic-popup * {
+  box-sizing: border-box;
+}
+
+#traffic-popup {
+  position: relative;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Arrow pointing at the clicked icon. On #traffic-popup, not on the scrolling box, so it isn't clipped. */
+#traffic-popup::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+}
+#traffic-popup[data-placement="above"]::after {
+  top: 100%;
+  border-top-color: #fff;
+}
+#traffic-popup[data-placement="below"]::after {
+  bottom: 100%;
+  border-bottom-color: #fff;
+}
+
+/* The card: never wider than the map minus a margin, never taller than 60% of the map */
+.popup-content {
+  --pad-y: 12px;
+  --pad-x: 14px;
+  width: min(360px, calc(100vw - 24px));
+  max-height: 60vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;      /* scrolling the card doesn't scroll the page */
+  -webkit-overflow-scrolling: touch;
+  padding: var(--pad-y) var(--pad-x);
+  background: #fff;
+  color: #1a1a1a;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;           /* long words and links wrap instead of widening the card */
+}
+
+/* Title + close button stay visible while the content scrolls underneath */
+.popup-header {
+  position: sticky;
+  top: calc(-1 * var(--pad-y));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x)) 8px;
+  padding: 4px 4px 4px var(--pad-x);
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.popup-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.popup-close {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #1a1a1a;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.popup-close:hover,
+.popup-close:focus-visible {
+  background: #f0f0f0;
+}
+
+/* Panels (one per situation) */
+.panel {
+  margin: 0 0 8px;
+  border: 1px solid #cfe2f3;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.panel:last-child {
+  margin-bottom: 0;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  background: #e8f2fb;
+  color: #1d4f7a;
+  font-weight: 600;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 14px;
+}
+
+summary.panel-heading {
+  cursor: pointer;
+  list-style: none;
+}
+summary.panel-heading::-webkit-details-marker {
+  display: none;
+}
+summary.panel-heading::before {
+  content: "\25B8"; /* ▸ */
+  flex-shrink: 0;
+  margin-right: 8px;
+  transition: transform 0.15s;
+}
+details[open] > summary.panel-heading::before {
+  transform: rotate(90deg);
+}
+
+.panel-body {
+  padding: 8px 10px;
+}
+.panel-body > i {
+  display: block;
+  margin-bottom: 6px;
+  color: #555;
+}
+.panel-body p {
+  margin: 0 0 6px;
+}
+
+/* Deviation heading with its Trafikverket icon */
+.deviation-icon {
+  margin: 10px 0 4px;
+  padding-left: 22px;
+  min-height: 16px;
+  font-size: 14px;
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 16px 16px;
+}
+.panel-body > .deviation-icon:first-of-type {
+  margin-top: 4px;
+}
+
+/* Start/end time table */
+.table {
+  width: 100%;
+  margin: 0 0 6px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table td {
+  padding: 4px 6px;
+  border: 1px solid #ddd;
+  vertical-align: top;
+}
+.table-striped tr:nth-child(odd) td {
+  background: #f7f7f7;
+}
+.text-nowrap {
+  white-space: nowrap;
+}
+
+/* Finger-sized headings on touch screens */
+@media (pointer: coarse) {
+  summary.panel-heading {
+    min-height: 44px;
+  }
+}
+
+/* Small maps: slightly tighter card */
+@media (max-width: 480px) {
+  .popup-content {
+    --pad-y: 10px;
+    --pad-x: 12px;
+  }
+}
+
+@media (pointer: coarse) {
+  .popup-close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Legend (MapTiler's #layerList) */
+#layerList {
+  top: 62px;
+  right: 10px;
+  height: auto;
+  max-height: calc(100% - 20px);
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #000;
+  border-radius: 6px;
+  font: 12px/1.6 system-ui, sans-serif;
+  display: none;
+}
+
+.legend-toggle {
+  display: block;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 101;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  font: 600 13px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+body.legend-open #layerList {
+  display: block;
+}
+
+/*
+@media (max-width: 760px) {
+  .legend-toggle {
+    display: block;
+  }
+  #layerList {
+    display: none;
+    top: 62px;
+  }
+  body.legend-open #layerList {
+    display: block;
+  }
+}
+ */
+
+@media (pointer: coarse) {
+  summary.panel-heading {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+/*
+@media (prefers-reduced-motion: reduce) {
+  summary.panel-heading::before {
+    transition: none;
+  }
+}
+ */

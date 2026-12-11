@@ -1,0 +1,81 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #1a1a1a;
+}
+
+h1 {
+  color: white;
+  margin: 0 auto;
+  text-align: center;
+  padding-bottom: 20px;
+  padding-top: 20px;
+  text-wrap: balance;
+}
+
+.center-me {
+  display: flex;
+  justify-content: center;
+}
+
+/* Shared round icon button */
+.round-btn {
+  position: fixed;
+  top: 1rem;
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 140, 50, 0.45);
+  border-radius: 50%;
+  background: rgba(20, 10, 6, 0.75);
+  color: #f1dcc0;
+  cursor: pointer;
+  text-decoration: none;          /* for the <a> */
+  transition: box-shadow .2s, border-color .2s, color .2s;
+}
+
+.round-btn:hover,
+.round-btn:focus-visible {
+  border-color: #ff9a3c;
+  color: #ffd6a0;
+  box-shadow: 0 0 14px rgba(255, 120, 30, 0.55);
+  outline: none;
+}
+
+.round-btn svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.forward-button {
+  right: 1rem;
+}
+
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  padding-top: 16px;
+  height: 60px;
+  background: #1a1a1a;
+  color: lightskyblue;
+  z-index: 99;
+}
+
+footer a {
+  color: lightskyblue;
+}
+
+@media screen and (max-width: 459px) {
+  h1 {
+    font-size: 18px;
+  }
+}

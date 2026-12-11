@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html id=webviewer-container lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AwesomeParkwayInspector App</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon/favicon-512x512.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16x16.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AwesomeParkwayInspector App">
+  <meta name="keywords" content="Awesome Parkway Inspector App Trafikverket">
+  <meta name="author" content="professor-oats">
+  <script src="fetchSweMapTiles.js" defer></script>
+</head>
+<body>
+  <main>
+    <header id="navbar">
+      <a class="round-btn forward-button" href="./accidents.html" aria-label="Go to accidents page">
+        <svg viewBox="0 0 24 24" fill="currentColor" fill-opacity=".15"
+             stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11.96,18.72 18.62,11.96 11.96,5.21 5.56,5.21 12.24,11.96 5.56,18.72"/>
+        </svg>
+      </a>
+    </header>
+    <h1 class="center-me">AwesomeParkwayInspector App</h1>
+    <div id="applet">
+      <!-- We will test the iframed solution from maptiler.com -->
+      <!-- Honestly, I hate iframes so would rather use the curled HTML as base instead but since assignment disapproves
+           iframe it is
+           EDIT - Later - usage of cartography libs such as leaflet was OK but we since iframe already up that is what we do
+      -->
+      <iframe
+        id="webviewer-frame"
+        title="MapTiler WebViewer"
+        style="width: 100%; height: 100vh; border: 0;"
+      ></iframe>
+
+    </div>
+    <footer>
+      <!-- obligatory referer link -->
+      <a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>
+    </footer>
+  </main>
+</body>
+</html>
