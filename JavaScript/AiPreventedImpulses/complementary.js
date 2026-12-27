@@ -143,6 +143,27 @@ function getStreetById (streetId, streetsList) {
 
  */
 
+/* Init user session */
+
+import { getUser, endSession } from "./session.js";
+
+const user = await getUser();
+
+if (!user) {
+  location.replace("signin.html");
+  await new Promise(() => {}); // stop here while the browser redirects
+}
+
+const isAdmin = user.admin === true;
+
+document.querySelector("#name").textContent = user.name;
+document.querySelector("main").hidden = false;
+
+document.querySelector("#signout").addEventListener("click", () => {
+  endSession();
+  location.replace("signin.html");
+});
+
 function updateStreetByNameNumber (oldStreetObject, newStreetObject, streetsList) {
 
   const { street: oldStreet, number: oldNumber } = oldStreetObject;
@@ -531,7 +552,7 @@ async function addStreet() {
       const response = await fetch(STREETS_API_URL, {
         method: 'POST',
         headers: {
-          'Authorization': 'Bearer KEYHERE;',
+          'Authorization': 'Bearer ASK_NICELY;',
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(streetObject)
@@ -580,7 +601,7 @@ async function getAllStreets() {
     const response = await fetch(STREETS_API_URL, {
       method: 'GET',
       headers: {
-        'Authorization': 'Bearer KEYHERE',
+        'Authorization': 'Bearer ASK_NICELY',
         'Content-Type': 'application/json',
       }
     });
@@ -601,6 +622,8 @@ async function getAllStreets() {
 /* UPDATE */
 async function updateStreet(streetObject) {
 
+  if (!isAdmin) return false;
+
   const { street, number, id } = streetObject;
 
   const streetBody = {
@@ -612,7 +635,7 @@ async function updateStreet(streetObject) {
     const response = await fetch(`${STREETS_API_URL}?id=${encodeURIComponent(id)}`, {
       method: 'PUT',
       headers: {
-        'Authorization': 'Bearer KEYHERE',
+        'Authorization': 'Bearer ASK_NICELY',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(streetBody)
@@ -636,11 +659,14 @@ async function updateStreet(streetObject) {
 async function removeStreet(street, streetList) {
 
   if(streetList !== FAVORITE_LIST) {
+    if (!isAdmin) {
+      return false;
+    }
     try {
       const response = await fetch(`${STREETS_API_URL}?id=${encodeURIComponent(street.id)}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': 'Bearer KEYHERE',
+          'Authorization': 'Bearer ASK_NICELY',
           'Content-Type': 'application/json',
         }
       });
@@ -657,7 +683,6 @@ async function removeStreet(street, streetList) {
       ERROR_MESSAGE.hidden = false;
       return false;
     }
-
   }
 
   /* Why use street and number instead of id is because the id can be changed when
@@ -855,8 +880,12 @@ function renderStreets(streetsList, renderFavorite) {
     holder.appendChild(br);
     // holder.appendChild(p).insertAdjacentElement("afterend", streetEditButton);
     holder.appendChild(p);
-    holder.appendChild(streetEditButton);
-    holder.appendChild(removeStreetButton);
+    if (isAdmin) {
+      holder.appendChild(streetEditButton);
+    }
+    if (isAdmin || renderFavorite) {
+      holder.appendChild(removeStreetButton);
+    }
     if(!renderFavorite) {
       if (alreadyFavorite(street)) {
         favoriteStreetButton.innerHTML = FULL_HEART_SVG;

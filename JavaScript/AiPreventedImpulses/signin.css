@@ -1,0 +1,7 @@
+* {
+cursor: url(assets/IMG_SHAKETHAT_SKELETON_03.gif), auto; /* natalieawhead */
+}
+
+button:hover {
+  cursor: none;
+}

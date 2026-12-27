@@ -30,8 +30,15 @@ fieldset {
   background-color: #1a1a1a;
 }
 
+/*
 .remove-button, .favorite-button {
   padding-left: 0px;
+}
+ */
+
+.edit-button + .remove-button,
+.remove-button + .favorite-button {
+  padding-left: 0;
 }
 
 button:hover {
@@ -169,4 +176,16 @@ html:has(#popup2:popover-open) {
 
 .heart-animation.is-hidden {
   visibility: hidden;
+}
+
+/* sign in styling here */
+
+#navbar button {
+  position: fixed;
+  top: 50px;
+  right: 50px;
+  width: 240px;
+  height: 240px;
+  background: none;
+  border: none;
 }

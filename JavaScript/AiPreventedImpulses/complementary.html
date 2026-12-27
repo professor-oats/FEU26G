@@ -13,7 +13,7 @@
   <meta name="description" content="AiPreventedImpulses">
   <meta name="keywords" content="AiPreventedImpulses Streets API">
   <meta name="author" content="professor-oats">
-  <script src="complementary.js" defer></script>
+  <script src="complementary.js" type="module" defer></script>
 </head>
 <body>
   <div class="popup" id="popup1" aria-hidden="true" popover></div>
@@ -48,6 +48,8 @@
 <main>
   <header></header>
   <h1>Favoritgatuplaneraren</h1>
+  <p id="greeting">Välkommen, <strong id="name" style="color: lime;"></strong></p>
+  <button id="signout" type="button">Logga ut</button>
   <section id="all-gates-section">
     <div id="all-gates">
       <h2>Lista på alla gator som går att välja mellan</h2>
