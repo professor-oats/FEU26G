@@ -189,3 +189,34 @@ html:has(#popup2:popover-open) {
   background: none;
   border: none;
 }
+
+#streets-heatmap {
+  --charts-label-color: #c9d1d9;
+  --charts-tooltip-title: #c9d1d9;
+  --charts-tooltip-value: #ffffff;
+  --charts-tooltip-bg: #2d333b;
+  --charts-tooltip-border: #444c56;
+
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  background: #1a1a1a;
+}
+
+#streets-heatmap svg {
+  pointer-events: auto;
+}
+
+#streets-heatmap .title {
+  fill: #c9d1d9;
+}
+
+#streets-heatmap rect[fill="#ebedf0"] {
+  fill: #2d333b;
+}
+
+#streets-heatmap .day,
+#streets-heatmap .heatmap-legend-unit {
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 1px;
+}

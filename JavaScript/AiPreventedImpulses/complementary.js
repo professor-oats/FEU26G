@@ -112,7 +112,6 @@ animateFavicon(["orange", "red", "purple", "dodgerblue"]);
  */
 
 
-
 const STREETS_API_URL = 'https://kodövningar.se/street-api/api.php'
 const FAVORITE_LIST = [];
 const FAVORITES_TO_PATCH = [];
@@ -163,6 +162,53 @@ document.querySelector("#signout").addEventListener("click", () => {
   endSession();
   location.replace("signin.html");
 });
+
+/* Frappe Charts */
+
+import { Chart } from "./frappe-charts.esm.js";
+
+const HALLOWEEN = ["#ebedf0", "#fdf436", "#ffc700", "#ff9100", "#CC2022"]; // former busiest #06001c
+const STREETS_ADDED_KEY = "streetsAddedPerDate";
+const storage = sessionStorage;
+
+let heatmap = null;
+
+// Returns for example { "2026-12-27": 3 }
+function getStreetsAddedPerDate() {
+  return JSON.parse(storage.getItem(STREETS_ADDED_KEY) ?? "{}");
+}
+
+function recordStreetAdded() {
+  const today = new Date().toLocaleDateString("sv-SE"); // "2026-12-27"
+  const counts = getStreetsAddedPerDate();
+  counts[today] = (counts[today] ?? 0) + 1;
+  storage.setItem(STREETS_ADDED_KEY, JSON.stringify(counts));
+}
+
+function renderHeatmap() {
+  const end = new Date();
+  const start = new Date(end.getFullYear(), end.getMonth() - 11, 1); // last 12 months
+
+  const data = { dataPoints: getStreetsAddedPerDate(), start, end };
+
+  if (heatmap) {
+    heatmap.update(data);
+    return;
+  }
+
+  heatmap = new Chart("#streets-heatmap", {
+    type: "heatmap",
+    title: "Tillagda gator per dag",
+    data,
+    colors: HALLOWEEN,
+    countLabel: "gator",
+    legendLabels: ["Färre", "Fler"],
+    locale: "sv-SE",
+    startSubDomain: "Monday",
+    discreteDomains: 0,
+    radius: 2
+  });
+}
 
 function updateStreetByNameNumber (oldStreetObject, newStreetObject, streetsList) {
 
@@ -552,7 +598,7 @@ async function addStreet() {
       const response = await fetch(STREETS_API_URL, {
         method: 'POST',
         headers: {
-          'Authorization': 'Bearer ASK_NICELY;',
+          'Authorization': 'Bearer ASK_NICELY',
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(streetObject)
@@ -561,6 +607,10 @@ async function addStreet() {
         throw new Error(response.status + ': ' + response.statusText);
       }
       const result = await response.json();
+
+      /* Add to charts */
+      recordStreetAdded();
+      renderHeatmap();
 
       /* Push to favorites with a time stamp of creation */
       const date = new Date();
@@ -912,3 +962,4 @@ function renderStreets(streetsList, renderFavorite) {
 
 getAllStreets();
 fetchArtPreset();
+renderHeatmap();
