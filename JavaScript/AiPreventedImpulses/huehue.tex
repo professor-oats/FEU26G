@@ -1,0 +1,78 @@
+% Compile with:  lualatex huehue.tex
+% Run it from the directory that contains rapport-bilder/
+\documentclass{article}
+\usepackage{xcolor}
+\usepackage{graphicx}
+
+% ---------------- Settings ----------------
+\definecolor{fill}{HTML}{151719}   % dark fill beside narrower images
+\newcommand{\imgdir}{./rapport-bilder/huehue/}
+\newcommand{\imgcount}{15}
+\newcommand{\pdfwidth}{210mm}      % PDF width = width of the widest image
+\newcommand{\imgalign}{left}       % left | center
+\newcommand{\layout}{single}       % pages  = one page per image, no margins
+                                   % single = everything on one tall page
+% ------------------------------------------
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\hoffset=-1in
+\voffset=-1in
+
+% #1 = page height, #2 = stacked images
+\newcommand{\shippage}[2]{%
+  \setlength{\paperwidth}{\pdfwidth}\setlength{\paperheight}{#1}%
+  \pagewidth=\paperwidth \pageheight=\paperheight
+  \shipout\vbox{\offinterlineskip
+    \hbox to 0pt{\color{fill}\vrule width \paperwidth height \paperheight\hss}%
+    \kern-\paperheight
+    #2}%
+}
+% #1 = left offset, #2 = width, #3 = height, #4 = file
+\newcommand{\shot}[4]{%
+  \hbox to \paperwidth{\kern#1\relax
+    \includegraphics[width=#2,height=#3]{#4}\hss}}
+
+\directlua{
+function build(dir, count, pdfwidth, align, layout)
+  local shots, maxpx, totalpx = {}, 0, 0
+  for i = 1, count do
+    local file = dir .. i .. ".png"
+    if not lfs.isfile(file) then
+      tex.error("Image not found: " .. file)
+      return
+    end  % Pixel sizes, so differing DPI metadata does not matter
+    local info = img.scan{filename = file}
+    shots[i] = {file = file, w = info.xsize, h = info.ysize}
+    maxpx   = math.max(maxpx, info.xsize)
+    totalpx = totalpx + info.ysize
+  end
+
+  local scale = tex.sp(pdfwidth) / maxpx  % sp per pixel
+  local function sp(x) return math.floor(x + 0.5) .. "sp" end
+  local function shot(s)
+    local gap = (align == "center") and (maxpx - s.w) / 2 or 0
+    return "\string\\shot{" .. sp(gap * scale) .. "}{" .. sp(s.w * scale)
+      .. "}{" .. sp(s.h * scale) .. "}{" .. s.file .. "}"
+  end
+
+  if layout == "single" then  % PDF viewers commonly cap a page at 14400bp (200 inches)
+    if totalpx * scale > tex.sp("14400bp") then
+      tex.error("Single page exceeds 200 inches: reduce pdfwidth")
+      return
+    end
+    local all = {}
+    for i, s in ipairs(shots) do all[i] = shot(s) end
+    tex.sprint("\string\\shippage{" .. sp(totalpx * scale) .. "}{"
+      .. table.concat(all) .. "}")
+  else
+    for _, s in ipairs(shots) do
+      tex.sprint("\string\\shippage{" .. sp(s.h * scale) .. "}{" .. shot(s) .. "}")
+    end
+  end
+end
+}
+
+\begin{document}
+\directlua{build("\imgdir", \imgcount, "\pdfwidth", "\imgalign", "\layout")}
+\end{document}
